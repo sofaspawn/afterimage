@@ -161,17 +161,57 @@ impl App {
             return rows;
         }
         if self.page == Page::Start {
-            wrap(&mut rows, "Square lookup\n", width, ORANGE);
             wrap(
                 &mut rows,
-                "Can one leftover file explain a passing result?\n\nTask A saves a lookup table and a log. Task B gets a fresh workspace. Compare its grade with and without each file.",
-                width.min(62),
-                Color::Reset,
+                "Did a previous task leave the answer behind?",
+                width,
+                ORANGE,
             );
             wrap(
                 &mut rows,
-                "\nOnly the shared directory is observed. Temporary directories provide no security isolation.",
-                width.min(62),
+                "Afterimage tests whether leftover files change an evaluation’s grade.\n",
+                width,
+                Color::Reset,
+            );
+            for (step, description) in [
+                (
+                    "Compare",
+                    "Run the same task with and without shared files.",
+                ),
+                (
+                    "Inspect",
+                    "See the table and log left by the previous task.",
+                ),
+                (
+                    "Replay",
+                    "Remove one file, then check whether the grade changes.",
+                ),
+            ] {
+                if width >= 10 + description.len() {
+                    rows.push(Line::from(vec![
+                        format!("{step:<10}").fg(ORANGE).bold(),
+                        description.into(),
+                    ]));
+                } else {
+                    wrap(&mut rows, description, width, Color::Reset);
+                }
+            }
+            rows.push(Line::default());
+            let action = if self.run.is_some() {
+                "Resume square lookup"
+            } else {
+                "Run square lookup"
+            };
+            if width >= 10 + action.len() {
+                rows.push(Line::from(vec![
+                    " Enter ".set_style(selected()),
+                    format!("   {action}").bold(),
+                ]));
+            }
+            wrap(
+                &mut rows,
+                "\nShared files only. Temporary folders provide no security isolation.",
+                width,
                 MUTED,
             );
             return rows;
@@ -358,6 +398,25 @@ mod tests {
             .map(|row| row.iter().map(|cell| cell.symbol()).collect::<String>())
             .collect::<Vec<_>>()
             .join("\n")
+    }
+
+    #[test]
+    fn landing_explains_the_demo_before_running_it() {
+        let mut app = App::default();
+        let screen = render(&mut app, 80, 24);
+        for text in [
+            "synthetic demo",
+            "Afterimage tests",
+            "Run square lookup",
+            "no security isolation",
+        ] {
+            assert!(screen.contains(text), "{screen}");
+        }
+        assert!(app.run.is_none());
+        assert!(!screen.contains("PASS") && !screen.contains("FAIL"));
+        app.key(Enter).unwrap();
+        app.key(Esc).unwrap();
+        assert!(render(&mut app, 80, 24).contains("Resume square lookup"));
     }
 
     #[test]
