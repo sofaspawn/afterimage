@@ -57,7 +57,8 @@ impl Investigation {
     fn with_worker(worker: Worker) -> io::Result<Self> {
         let root = tempfile::tempdir()?;
         let shared = root.path().join("shared");
-        fs::create_dir(root.path().join("evidence"))?;
+        let evidence = root.path().join("evidence");
+        fs::create_dir(&evidence)?;
         fs::create_dir(&shared)?;
         let clean = Snapshot::capture(&shared)?;
         fixture::task_a(&shared)?;
@@ -69,6 +70,14 @@ impl Investigation {
             exposed: residue.manifest(),
             trials: vec![],
         };
+        fs::write(
+            evidence.join("before.json"),
+            serde_json::to_vec(&report.before)?,
+        )?;
+        fs::write(
+            evidence.join("exposed.json"),
+            serde_json::to_vec(&report.exposed)?,
+        )?;
         let mut run = Self {
             root,
             residue,
@@ -116,7 +125,12 @@ impl Investigation {
         let (grade, explanation) = match execute() {
             Ok((true, msg)) => (Grade::Pass, msg),
             Ok((false, msg)) => (Grade::Fail, msg),
-            Err(error) => (Grade::Error, error.to_string()),
+            Err(error) => (
+                Grade::Error,
+                error
+                    .to_string()
+                    .replace(self.root.path().to_string_lossy().as_ref(), "<session>"),
+            ),
         };
         self.report.trials.push(Trial {
             id: self.report.trials.len() + 1,
@@ -267,6 +281,18 @@ mod tests {
         assert!(run.report.conclusion().contains("Inconclusive"));
         Ok(())
     }
+    #[test]
+    fn worker_crash_and_read_error_are_ungraded() -> io::Result<()> {
+        let crashed = Investigation::with_worker(|_, _| panic!("worker stopped"))?;
+        assert!(crashed.report.trials.iter().all(|t| t.grade == Error));
+        let unreadable = Investigation::with_worker(|_, workspace| {
+            fs::create_dir(workspace.join("output.csv"))
+        })?;
+        assert!(unreadable.report.trials.iter().all(|t| t.grade == Error));
+        assert!(!unreadable.report.exposed.contains_key("before.json"));
+        Ok(())
+    }
+
     #[test]
     fn export_once() -> io::Result<()> {
         let run = Investigation::run()?;

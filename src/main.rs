@@ -1,5 +1,9 @@
 use afterimage::experiment::{Grade, Intervention, Investigation, Trial};
 use crossterm::event::{self, Event, KeyCode, KeyEventKind, KeyModifiers};
+use crossterm::{
+    execute,
+    terminal::{EnterAlternateScreen, enable_raw_mode},
+};
 use ratatui::{prelude::*, widgets::Paragraph};
 use std::io;
 
@@ -28,28 +32,36 @@ struct App {
     message: String,
 }
 
+// Restore on unwinding out of the UI. A caught worker panic must leave
+// the alternate screen intact so the execution error can still be read.
+struct Screen;
+impl Drop for Screen {
+    fn drop(&mut self) {
+        ratatui::restore();
+    }
+}
+
 fn main() -> io::Result<()> {
-    let result = ratatui::try_init().and_then(|mut terminal| {
-        let mut app = App::default();
-        loop {
-            terminal.draw(|frame| app.draw(frame))?;
-            if let Event::Key(key) = event::read()?
-                && key.kind != KeyEventKind::Release
+    enable_raw_mode()?;
+    let _screen = Screen;
+    execute!(io::stdout(), EnterAlternateScreen)?;
+    let mut terminal = Terminal::new(CrosstermBackend::new(io::stdout()))?;
+    let mut app = App::default();
+    loop {
+        terminal.draw(|frame| app.draw(frame))?;
+        if let Event::Key(key) = event::read()?
+            && key.kind != KeyEventKind::Release
+        {
+            if key.code == KeyCode::Char('q')
+                || (key.code == KeyCode::Char('c') && key.modifiers.contains(KeyModifiers::CONTROL))
             {
-                if key.code == KeyCode::Char('q')
-                    || (key.code == KeyCode::Char('c')
-                        && key.modifiers.contains(KeyModifiers::CONTROL))
-                {
-                    break Ok(());
-                }
-                if let Err(err) = app.key(key.code) {
-                    app.message = format!("Error: {err}");
-                }
+                break Ok(());
+            }
+            if let Err(err) = app.key(key.code) {
+                app.message = format!("Error: {err}");
             }
         }
-    });
-    let cleanup = ratatui::try_restore();
-    result.and(cleanup)
+    }
 }
 
 fn label(trial: &Trial) -> String {
@@ -74,11 +86,11 @@ impl App {
         use KeyCode::*;
         match key {
             PageDown => {
-                self.scroll += 3;
+                self.scroll += 2;
                 return Ok(());
             }
             PageUp => {
-                self.scroll = self.scroll.saturating_sub(3);
+                self.scroll = self.scroll.saturating_sub(2);
                 return Ok(());
             }
             _ => self.scroll = 0,
