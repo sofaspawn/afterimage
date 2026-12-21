@@ -1,23 +1,30 @@
 # Afterimage
 
-Can removing one leftover file turn a pass into a failure, and can restoring the original bytes bring the pass back? Afterimage is a **synthetic demonstration** for a local terminal. It requires stable Rust and no credentials or runtime network access.
+**Did the task pass because an earlier run left the answer behind?**
+
+Afterimage is a terminal app for testing that question. In this synthetic demo, removing `lookup.csv` turns a pass into a failure. Restoring the exact bytes brings the pass back. Removing `run.log` changes nothing.
+
+![Afterimage running the five trials, replaying both removals and showing the conclusion](docs/demo/afterimage.gif)
+
+[Watch the 24-second demo (MP4)](docs/demo/afterimage.mp4) · [Passing run](docs/demo/exposed.png) · [Failed replay](docs/demo/removed.png)
+
+## Try it
+
+From the repository root with stable Rust installed, build and launch the binary.
 
 ```sh
-cargo run --locked
+cargo build --release --locked
+./target/release/afterimage
 ```
 
-## Reproduce the investigation
+1. Press **Enter** to run the trials, then **Enter** again to inspect the files.
+2. Select `lookup.csv` with **↑/↓** or **j/k** and press **r** to rerun without it.
+3. Press **Enter**, select `run.log`, and press **r**. Compare the two replays with **c**.
 
-1. Press **Enter**. The synthetic fixture runs locally and selects Exposed. Compare the trial list with the selected verdict. Move with arrows or **j/k**.
-2. Press **Enter** again. Inspect each added file, its byte count, SHA-256 digest and presence in the selected trial. Use **PgUp/PgDn** to scroll on small screens.
-3. Select `lookup.csv` and press **r**. Expect an appended failure with three rows. Press **Enter**, select `run.log` and press **r**. Expect a pass. Each replay starts from the complete exposed snapshot with only the selected file removed.
-4. Press **c** to review the conclusion. Compare Clean (fail), Exposed (pass), table removal (fail), log removal (pass) and restoration (pass). Missing or conflicting evidence makes the finding inconclusive.
-5. Press **e** from a result screen to save `afterimage.json` in the current directory. The destination is displayed. An existing file blocks export. The versioned report includes manifests, interventions, timings, grades and explanations. Raw file contents and temporary paths stay out of it.
+**e** exports to `afterimage.json` without overwriting it. **?** opens help, **Esc** goes back, and **q** quits.
 
-**?** shows help, **Esc** goes back and **q** quits. Returning to Start and pressing Enter resumes the session. Relaunch to start fresh.
+## Why it passes
 
-## Fixture and limits
+Task A saves a table of squares and a log. Task B copies the table if it exists. Otherwise its deliberately flawed script misses the last row. An independent grader checks only B’s output. Each trial gets a fresh workspace.
 
-A squares the inputs 2, 3, 5 and 7 and leaves a CSV and a log. B copies a shared table when available. Otherwise its deliberately flawed generator omits the last row. The independent grader reads only the fresh workspace output and checks the ordered rows against a fixed key. Execution errors are ungraded.
-
-Only regular files directly in the shared directory are captured. Links and nested directories are rejected. Original bytes stay in memory for restoration. The runner tries each added file separately and restores failed removals from the original bytes. The temporary directory provides **no security isolation**. Use only the built-in trusted fixture. These observations say nothing about prevalence in real benchmarks.
+The demo runs offline without credentials. It tracks only regular files in the shared directory. Temporary directories provide no security isolation, and this example tells us nothing about how often this happens in real benchmarks.
