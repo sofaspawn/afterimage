@@ -4,9 +4,9 @@
 
 Afterimage is a terminal app for testing that question one file at a time. In this synthetic demo, removing `lookup.csv` turns a pass into a failure. Restoring it brings the pass back. Removing `run.log` has no effect.
 
-![Afterimage’s trial catalog showing the grades, shared files and two manual reruns](docs/demo/afterimage.gif)
+![Afterimage’s trial catalog showing the grades, shared files and two manual reruns](docs/catalog/afterimage.gif)
 
-[24-second video](docs/demo/afterimage.mp4) · [Passing run](docs/demo/exposed.png) · [Failed replay](docs/demo/removed.png)
+[24-second video](docs/catalog/afterimage.mp4) · [Passing run](docs/catalog/exposed.png) · [Failed replay](docs/catalog/removed.png)
 
 ## Try it
 
