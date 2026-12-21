@@ -192,6 +192,8 @@ impl App {
         let files = report.added();
         let footer = match self.page {
             Page::Trials => {
+                let split = width >= 74;
+                let width = if split { width - 36 } else { width };
                 let count = report.trials.len();
                 let visible = (width / 4).max(1).min(count);
                 let start = self.trial.saturating_sub(visible / 2).min(count - visible);
@@ -244,21 +246,55 @@ impl App {
                     }
                 };
                 wrap(&mut rows, &format!("Against exposed: {diff}\n"), width, DIM);
-                for t in &report.trials {
-                    let pointer = if t.id == trial.id { "›" } else { " " };
-                    wrap(
-                        &mut rows,
-                        &format!(
-                            "{pointer} {:02}  {:5}  {}",
-                            t.id,
-                            grade(t.grade).0,
-                            label(t)
-                        ),
-                        width,
-                        if t.id == trial.id { VIOLET } else { DIM },
-                    );
+                if let Some(manifest) = &trial.starting_manifest {
+                    for (path, entry) in manifest {
+                        wrap(
+                            &mut rows,
+                            &format!("{path}   {} B", entry.bytes),
+                            width,
+                            Color::Reset,
+                        );
+                    }
                 }
-                "←→ trials  Enter files  c finding  e save  ? help  Esc back  q quit"
+                let mut catalog = vec![Line::from("  TRIALS".fg(VIOLET).bold()), Line::default()];
+                for t in &report.trials {
+                    let selected = t.id == trial.id;
+                    let pointer = if selected { "›" } else { " " };
+                    let title = match &t.intervention {
+                        Intervention::Manual(name) => format!("Replay − {name}"),
+                        _ => label(t),
+                    };
+                    let line =
+                        format!("{pointer} {:02}  {:5}  {title:<19}", t.id, grade(t.grade).0);
+                    if split {
+                        catalog.push(Line::from(if selected {
+                            line.black().bg(VIOLET).bold()
+                        } else {
+                            line.fg(DIM)
+                        }));
+                    } else {
+                        wrap(
+                            &mut catalog,
+                            line.trim_end(),
+                            width,
+                            if selected { VIOLET } else { DIM },
+                        );
+                    }
+                }
+                if split {
+                    rows.resize(rows.len().max(catalog.len()), Line::default());
+                    for (i, row) in rows.iter_mut().enumerate() {
+                        let mut left = catalog.get(i).cloned().unwrap_or_default();
+                        left.push_span(" ".repeat(33usize.saturating_sub(left.width())));
+                        left.push_span("│  ".fg(DIM));
+                        left.spans.append(&mut row.spans);
+                        *row = left;
+                    }
+                } else {
+                    rows.push(Line::default());
+                    rows.extend(catalog);
+                }
+                "↑↓ trials  Enter files  c finding  e save  ? help  Esc back  q quit"
             }
             Page::Files => {
                 wrap(
@@ -273,7 +309,16 @@ impl App {
                         Some(m) if m.contains_key(name) => "present",
                         _ => "absent",
                     };
-                    let observed=report.trials.iter().filter(|t|matches!(&t.intervention,Intervention::Remove(p)|Intervention::Manual(p) if p==name)).map(|t|grade(t.grade).0).collect::<Vec<_>>().join(", ");
+                    let observed = report
+                        .trials
+                        .iter()
+                        .filter(|t| {
+                            matches!(&t.intervention,
+                            Intervention::Remove(p) | Intervention::Manual(p) if p==name)
+                        })
+                        .map(|t| grade(t.grade).0)
+                        .collect::<Vec<_>>()
+                        .join(", ");
                     let mark = if i == self.file { "›" } else { " " };
                     wrap(
                         &mut rows,
@@ -307,7 +352,7 @@ impl App {
 
     fn draw(&mut self, f: &mut Frame) {
         let area = f.area();
-        let width = area.width.min(72);
+        let width = area.width.min(92);
         if width < 16 || area.height < 6 {
             f.render_widget(Paragraph::new("Resize · q quit"), area);
             return;
