@@ -166,7 +166,7 @@ impl App {
             wrap(&mut rows, "Keyboard shortcuts\n", width, ORANGE);
             wrap(
                 &mut rows,
-                "Enter      Run, resume or inspect files\n↑↓  j/k    Select a trial or file\nTab        Switch views (Shift+Tab goes back)\nb          Toggle trial and Exposed\nr          Rerun without the selected file\nc          Read the conclusion\ne          Export afterimage.json once per destination\nPgUp/PgDn  Scroll details\nEsc        Go back\nq          Quit",
+                "Enter      Run, resume or inspect files\n↑↓  j/k    Select a trial or file\nTab        Switch views (Shift+Tab goes back)\nb          Toggle trial and Exposed\nr          Rerun without the selected file\nc          Read the conclusion\ne          Save a new JSON report\nPgUp/PgDn  Scroll details\nEsc        Go back\nq          Quit",
                 width,
                 Color::Reset,
             );

@@ -115,10 +115,10 @@ impl App {
         let n = run.report.trials.len();
         match key {
             Char('e') => {
-                let path = std::env::current_dir()?.join("afterimage.json");
-                self.message = match run.report.export(&path) {
-                    Ok(()) => format!("Saved {}", path.display()),
-                    Err(err) => format!("Export failed: {} ({err})", path.display()),
+                let dir = std::env::current_dir()?;
+                self.message = match run.report.export_next(&dir) {
+                    Ok(path) => format!("Saved {}", path.display()),
+                    Err(err) => format!("Export failed: {} ({err})", dir.display()),
                 };
             }
             Char('b') if self.page == Page::Trials => {

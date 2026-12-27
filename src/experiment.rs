@@ -235,6 +235,20 @@ impl Report {
         lines.join("\n\n")
     }
 
+    pub fn export_next(&self, directory: &Path) -> io::Result<std::path::PathBuf> {
+        let mut path = directory.join("afterimage.json");
+        let mut number = 2;
+        loop {
+            match self.export(&path) {
+                Err(e) if e.kind() == io::ErrorKind::AlreadyExists => {
+                    path = directory.join(format!("afterimage-{number}.json"));
+                    number += 1;
+                }
+                result => return result.map(|()| path),
+            }
+        }
+    }
+
     pub fn export(&self, path: &Path) -> io::Result<()> {
         let data = serde_json::to_vec_pretty(self)?;
         fs::File::create_new(path)?.write_all(&data)
@@ -290,6 +304,21 @@ mod tests {
         })?;
         assert!(unreadable.report.trials.iter().all(|t| t.grade == Error));
         assert!(!unreadable.report.exposed.contains_key("before.json"));
+        Ok(())
+    }
+
+    #[test]
+    fn later_exports_keep_earlier_trials_intact() -> io::Result<()> {
+        let mut run = Investigation::run()?;
+        let dir = tempfile::tempdir()?;
+        let first = run.report.export_next(dir.path())?;
+        let original = fs::read(&first)?;
+        run.rerun("run.log")?;
+        let next = run.report.export_next(dir.path())?;
+        assert_eq!(next, dir.path().join("afterimage-2.json"));
+        assert_eq!(fs::read(first)?, original);
+        let saved: serde_json::Value = serde_json::from_slice(&fs::read(next)?)?;
+        assert_eq!(saved["trials"].as_array().unwrap().len(), 6);
         Ok(())
     }
 
