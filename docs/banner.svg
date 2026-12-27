@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 230" role="img" aria-label="Afterimage — Did a previous task leave the answer behind?">
+  <defs>
+    <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#43352b"/>
+    </pattern>
+    <path id="file" d="M0 0h64l32 32v88H0zM64 0v32h32"/>
+  </defs>
+  <rect width="1120" height="230" rx="14" fill="#171715"/>
+  <rect width="1120" height="230" rx="14" fill="url(#grid)"/>
+  <g font-family="monospace" font-size="16" letter-spacing="2">
+    <path fill="#ff9c59" d="M44 34h10v10H44z"/>
+    <text x="66" y="45" fill="#ff9c59">RUST / TERMINAL</text>
+    <text x="44" y="198" fill="#d1cbc1" letter-spacing="1">Did a previous task leave the answer behind?</text>
+  </g>
+  <g transform="translate(44 76) scale(10)" fill="#f4f0e9">
+    <path transform="translate(0)" d="M1 0h3v1H1zM0 1h1v1H0zM4 1h1v1H4zM0 2h1v1H0zM4 2h1v1H4zM0 3h5v1H0zM0 4h1v1H0zM4 4h1v1H4zM0 5h1v1H0zM4 5h1v1H4zM0 6h1v1H0zM4 6h1v1H4z"/>
+    <path transform="translate(6)" d="M2 0h2v1H2zM1 1h1v1H1zM1 2h1v1H1zM0 3h4v1H0zM1 4h1v1H1zM1 5h1v1H1zM1 6h1v1H1z"/>
+    <path transform="translate(12)" d="M1 1h1v1H1zM0 2h4v1H0zM1 3h1v1H1zM1 4h1v1H1zM1 5h1v1H1zM4 5h1v1H4zM2 6h2v1H2z"/>
+    <path transform="translate(18)" d="M1 2h3v1H1zM0 3h1v1H0zM4 3h1v1H4zM0 4h5v1H0zM0 5h1v1H0zM1 6h3v1H1z"/>
+    <path transform="translate(24)" d="M0 2h1v1H0zM2 2h2v1H2zM0 3h2v1H0zM4 3h1v1H4zM0 4h1v1H0zM0 5h1v1H0zM0 6h1v1H0z"/>
+  </g>
+  <g transform="translate(344 76) scale(10)" fill="#ff9c59">
+    <path transform="translate(0)" d="M2 0h1v1H2zM1 2h2v1H1zM2 3h1v1H2zM2 4h1v1H2zM2 5h1v1H2zM1 6h3v1H1z"/>
+    <path transform="translate(6)" d="M0 2h2v1H0zM3 2h1v1H3zM0 3h1v1H0zM2 3h1v1H2zM4 3h1v1H4zM0 4h1v1H0zM2 4h1v1H2zM4 4h1v1H4zM0 5h1v1H0zM2 5h1v1H2zM4 5h1v1H4zM0 6h1v1H0zM2 6h1v1H2zM4 6h1v1H4z"/>
+    <path transform="translate(12)" d="M1 2h3v1H1zM4 3h1v1H4zM1 4h4v1H1zM0 5h1v1H0zM4 5h1v1H4zM1 6h4v1H1z"/>
+    <path transform="translate(18)" d="M1 2h4v1H1zM0 3h1v1H0zM4 3h1v1H4zM0 4h1v1H0zM4 4h1v1H4zM0 5h1v1H0zM4 5h1v1H4zM1 6h4v1H1zM4 7h1v1H4zM1 8h3v1H1z"/>
+    <path transform="translate(24)" d="M1 2h3v1H1zM0 3h1v1H0zM4 3h1v1H4zM0 4h5v1H0zM0 5h1v1H0zM1 6h3v1H1z"/>
+    <path d="M30 6h5v1h-5z"/>
+  </g>
+  <g transform="translate(778 55)" fill="#171715" stroke="#ff9c59" stroke-width="4">
+    <use href="#file" opacity=".18"/>
+    <use href="#file" x="48" opacity=".36"/>
+    <use href="#file" x="96" opacity=".66"/>
+    <use href="#file" x="144"/>
+    <path d="M164 56h56m-56 18h36m-36 18h48"/>
+  </g>
+</svg>
