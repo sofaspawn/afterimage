@@ -68,7 +68,19 @@ impl App {
         } else {
             match self.page {
                 Page::Start => vec![("Enter", if self.run.is_some() { "resume" } else { "run" })],
-                Page::Trials => vec![("↑↓", "select"), ("Enter", "files"), ("c", "conclusion")],
+                Page::Trials => vec![
+                    ("↑↓", "select"),
+                    ("Enter", "files"),
+                    (
+                        "b",
+                        if self.comparison.is_some() {
+                            "return"
+                        } else {
+                            "exposed"
+                        },
+                    ),
+                    ("c", "finding"),
+                ],
                 Page::Files => vec![("↑↓", "select"), ("r", "rerun"), ("Esc", "trials")],
                 Page::Conclusion => vec![("Esc", "trials")],
             }
@@ -154,7 +166,7 @@ impl App {
             wrap(&mut rows, "Keyboard shortcuts\n", width, ORANGE);
             wrap(
                 &mut rows,
-                "Enter      Run, resume or inspect files\n↑↓  j/k    Select a trial or file\nTab        Switch views (Shift+Tab goes back)\nr          Rerun without the selected file\nc          Read the conclusion\ne          Export afterimage.json once per destination\nPgUp/PgDn  Scroll details\nEsc        Go back\nq          Quit",
+                "Enter      Run, resume or inspect files\n↑↓  j/k    Select a trial or file\nTab        Switch views (Shift+Tab goes back)\nb          Toggle trial and Exposed\nr          Rerun without the selected file\nc          Read the conclusion\ne          Export afterimage.json once per destination\nPgUp/PgDn  Scroll details\nEsc        Go back\nq          Quit",
                 width,
                 Color::Reset,
             );
@@ -433,6 +445,20 @@ mod tests {
         assert!(screen.contains("Trial 21"));
         app.key(Down).unwrap();
         assert!(render(&mut app, 80, 24).contains("› Clean"));
+    }
+
+    #[test]
+    fn inspect_selected_removal_and_compare_replay() {
+        let mut app = App::default();
+        for key in [Enter, Down, Down, Enter] {
+            app.key(key).unwrap();
+        }
+        assert!(render(&mut app, 80, 24).contains("› run.log"));
+        app.key(Char('r')).unwrap();
+        app.key(Char('b')).unwrap();
+        assert!(render(&mut app, 80, 24).contains("› Exposed"));
+        app.key(Char('b')).unwrap();
+        assert!(render(&mut app, 80, 24).contains("› Replay − run.log"));
     }
 
     #[test]

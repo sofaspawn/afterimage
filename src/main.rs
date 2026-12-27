@@ -24,6 +24,7 @@ struct App {
     page: Page,
     trial: usize,
     file: usize,
+    comparison: Option<usize>,
     help: bool,
     scroll: usize,
     message: String,
@@ -120,6 +121,20 @@ impl App {
                     Err(err) => format!("Export failed: {} ({err})", path.display()),
                 };
             }
+            Char('b') if self.page == Page::Trials => {
+                if let Some(previous) = self.comparison.take() {
+                    self.trial = previous;
+                } else if let Some(exposed) = run
+                    .report
+                    .trials
+                    .iter()
+                    .position(|t| t.intervention == Intervention::Exposed)
+                    && self.trial != exposed
+                {
+                    self.comparison = Some(self.trial);
+                    self.trial = exposed;
+                }
+            }
             Char('c') => self.page = Page::Conclusion,
             Tab | BackTab => {
                 self.page = match (&self.page, key) {
@@ -133,13 +148,17 @@ impl App {
             Enter if self.page == Page::Trials && !files.is_empty() => self.page = Page::Files,
             Char('r') if self.page == Page::Files => {
                 run.rerun(&files[self.file])?;
+                self.comparison = None;
                 self.trial = n;
                 self.page = Page::Trials;
             }
             Left | Up | Char('k') | Right | Down | Char('j') => {
                 let forward = matches!(key, Right | Down | Char('j'));
                 let (cursor, len) = match self.page {
-                    Page::Trials => (&mut self.trial, n),
+                    Page::Trials => {
+                        self.comparison = None;
+                        (&mut self.trial, n)
+                    }
                     Page::Files => (&mut self.file, files.len()),
                     _ => return Ok(()),
                 };
@@ -150,6 +169,18 @@ impl App {
                 };
             }
             _ => {}
+        }
+        if matches!(key, Enter | Tab | BackTab) && self.page == Page::Files {
+            match &run.report.trials[self.trial].intervention {
+                Intervention::Remove(path)
+                | Intervention::Manual(path)
+                | Intervention::Restore(path) => {
+                    if let Some(index) = files.iter().position(|file| file == path) {
+                        self.file = index;
+                    }
+                }
+                _ => {}
+            }
         }
         Ok(())
     }
