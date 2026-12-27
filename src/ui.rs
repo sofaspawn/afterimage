@@ -76,7 +76,7 @@ impl App {
                         if self.comparison.is_some() {
                             "return"
                         } else {
-                            "exposed"
+                            "compare"
                         },
                     ),
                     ("c", "finding"),
@@ -166,7 +166,7 @@ impl App {
             wrap(&mut rows, "Keyboard shortcuts\n", width, ORANGE);
             wrap(
                 &mut rows,
-                "Enter      Run, resume or inspect files\n↑↓  j/k    Select a trial or file\nTab        Switch views (Shift+Tab goes back)\nb          Toggle trial and Exposed\nr          Rerun without the selected file\nc          Read the conclusion\ne          Save a new JSON report\nPgUp/PgDn  Scroll details\nEsc        Go back\nq          Quit",
+                "Enter      Run, resume or inspect files\n↑↓  j/k    Select a trial or file\nTab        Switch views (Shift+Tab goes back)\nb          Compare with Exposed or Clean, then return\nr          Rerun without the selected file\nc          Read the conclusion\ne          Save a new JSON report\nPgUp/PgDn  Scroll details\nEsc        Go back\nq          Quit",
                 width,
                 Color::Reset,
             );
@@ -450,7 +450,10 @@ mod tests {
     #[test]
     fn inspect_selected_removal_and_compare_replay() {
         let mut app = App::default();
-        for key in [Enter, Down, Down, Enter] {
+        app.key(Enter).unwrap();
+        app.key(Char('b')).unwrap();
+        assert!(render(&mut app, 80, 24).contains("› Clean"));
+        for key in [Char('b'), Down, Down, Enter] {
             app.key(key).unwrap();
         }
         assert!(render(&mut app, 80, 24).contains("› run.log"));

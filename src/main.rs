@@ -124,15 +124,22 @@ impl App {
             Char('b') if self.page == Page::Trials => {
                 if let Some(previous) = self.comparison.take() {
                     self.trial = previous;
-                } else if let Some(exposed) = run
-                    .report
-                    .trials
-                    .iter()
-                    .position(|t| t.intervention == Intervention::Exposed)
-                    && self.trial != exposed
-                {
-                    self.comparison = Some(self.trial);
-                    self.trial = exposed;
+                } else {
+                    let target =
+                        if run.report.trials[self.trial].intervention == Intervention::Exposed {
+                            Intervention::Clean
+                        } else {
+                            Intervention::Exposed
+                        };
+                    if let Some(index) = run
+                        .report
+                        .trials
+                        .iter()
+                        .position(|t| t.intervention == target)
+                    {
+                        self.comparison = Some(self.trial);
+                        self.trial = index;
+                    }
                 }
             }
             Char('c') => self.page = Page::Conclusion,
